@@ -1,0 +1,5 @@
+{
+  "name": "Hospital Management System",
+  "description": "A comprehensive system for managing patient records, doctor schedules, appointments, and automated billing with real-time updates.",
+  "requestFramePermissions": []
+}

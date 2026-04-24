@@ -1,0 +1,96 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    // Collection: patients
+    // Fields: uid, name, age, gender, phone, email, medicalHistory, role
+    //
+    // Collection: doctors
+    // Fields: uid, name, specialization, phone, email, availability, role
+    //
+    // Collection: admins
+    // Fields: uid, email, role
+    //
+    // Collection: appointments
+    // Fields: patientId, patientName, doctorId, doctorName, date, time, status, createdAt
+    //
+    // Collection: treatments
+    // Fields: appointmentId, patientId, doctorId, diagnosis, prescription, date
+    //
+    // Collection: bills
+    // Fields: patientId, patientName, amount, paymentStatus, createdAt, description
+    // ===============================================================
+
+    // Helper Functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && 
+        (request.auth.token.email == "sukhpreetsingh.singh1010@gmail.com" ||
+         get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role == 'admin');
+    }
+
+    function isDoctor() {
+      return isAuthenticated() && get(/databases/$(database)/documents/doctors/$(request.auth.uid)).data.role == 'doctor';
+    }
+
+    function isPatient() {
+      return isAuthenticated() && get(/databases/$(database)/documents/patients/$(request.auth.uid)).data.role == 'patient';
+    }
+
+    // Collection Rules
+    match /patients/{patientId} {
+      allow read: if isOwner(patientId) || isAdmin() || isDoctor();
+      allow create: if isAuthenticated() && request.resource.data.role == 'patient';
+      allow update, delete: if isOwner(patientId) || isAdmin();
+    }
+
+    match /doctors/{doctorId} {
+      allow read: if isAuthenticated();
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /admins/{adminId} {
+      allow read, write: if isAuthenticated() && (request.auth.token.email == "sukhpreetsingh.singh1010@gmail.com" || isAdmin());
+    }
+
+    match /appointments/{appointmentId} {
+      allow read: if isAuthenticated() && (
+        request.auth.uid == resource.data.patientId || 
+        request.auth.uid == resource.data.doctorId || 
+        isAdmin()
+      );
+      allow create: if isAuthenticated();
+      allow update, delete: if isAuthenticated() && (
+        request.auth.uid == resource.data.patientId || 
+        request.auth.uid == resource.data.doctorId || 
+        isAdmin()
+      );
+    }
+
+    match /treatments/{treatmentId} {
+      allow read: if isAuthenticated() && (
+        request.auth.uid == resource.data.patientId || 
+        request.auth.uid == resource.data.doctorId || 
+        isAdmin()
+      );
+      allow create, update, delete: if isDoctor() || isAdmin();
+    }
+
+    match /bills/{billId} {
+      allow read: if isAuthenticated() && (
+        request.auth.uid == resource.data.patientId || 
+        isAdmin()
+      );
+      allow create, update, delete: if isAdmin();
+    }
+  }
+}

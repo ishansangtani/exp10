@@ -1,0 +1,98 @@
+{
+  "entities": {
+    "Patient": {
+      "title": "Patient",
+      "description": "Registered patient in the hospital system.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Firebase Auth UID" },
+        "name": { "type": "string" },
+        "age": { "type": "number" },
+        "gender": { "type": "string", "enum": ["Male", "Female", "Other"] },
+        "phone": { "type": "string" },
+        "email": { "type": "string" },
+        "medicalHistory": { "type": "array", "items": { "type": "string" } },
+        "role": { "type": "string", "enum": ["patient"] }
+      },
+      "required": ["uid", "name", "email", "role"]
+    },
+    "Doctor": {
+      "title": "Doctor",
+      "description": "Medical professional in the hospital.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "name": { "type": "string" },
+        "specialization": { "type": "string" },
+        "phone": { "type": "string" },
+        "email": { "type": "string" },
+        "availability": { "type": "object" },
+        "role": { "type": "string", "enum": ["doctor"] }
+      },
+      "required": ["uid", "name", "specialization", "email", "role"]
+    },
+    "Admin": {
+      "title": "Admin",
+      "description": "Hospital administrator.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "role": { "type": "string", "enum": ["admin"] }
+      },
+      "required": ["uid", "email", "role"]
+    },
+    "Appointment": {
+      "title": "Appointment",
+      "description": "Scheduled visit between a patient and a doctor.",
+      "type": "object",
+      "properties": {
+        "patientId": { "type": "string" },
+        "patientName": { "type": "string" },
+        "doctorId": { "type": "string" },
+        "doctorName": { "type": "string" },
+        "date": { "type": "string", "format": "date" },
+        "time": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "confirmed", "completed", "cancelled"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["patientId", "doctorId", "date", "time", "status"]
+    },
+    "Treatment": {
+      "title": "Treatment",
+      "description": "Medical diagnosis and prescription for an appointment.",
+      "type": "object",
+      "properties": {
+        "appointmentId": { "type": "string" },
+        "patientId": { "type": "string" },
+        "doctorId": { "type": "string" },
+        "diagnosis": { "type": "string" },
+        "prescription": { "type": "string" },
+        "date": { "type": "string", "format": "date-time" }
+      },
+      "required": ["appointmentId", "patientId", "doctorId", "diagnosis", "prescription"]
+    },
+    "Bill": {
+      "title": "Bill",
+      "description": "Financial record for patient treatment.",
+      "type": "object",
+      "properties": {
+        "patientId": { "type": "string" },
+        "patientName": { "type": "string" },
+        "amount": { "type": "number" },
+        "paymentStatus": { "type": "string", "enum": ["unpaid", "paid"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "description": { "type": "string" }
+      },
+      "required": ["patientId", "amount", "paymentStatus"]
+    }
+  },
+  "firestore": {
+    "patients": { "schema": "Patient", "description": "Collection of patients" },
+    "doctors": { "schema": "Doctor", "description": "Collection of doctors" },
+    "admins": { "schema": "Admin", "description": "Collection of admins" },
+    "appointments": { "schema": "Appointment", "description": "Collection of appointments" },
+    "treatments": { "schema": "Treatment", "description": "Collection of treatments" },
+    "bills": { "schema": "Bill", "description": "Collection of bills" }
+  }
+}
